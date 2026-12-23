@@ -3,7 +3,7 @@ id: zram-swap
 title: ZRAM in Front of the Disk Swap
 sidebar_label: ZRAM Swap
 sidebar_position: 3
-description: Why a hypervisor with 8GB of RAM gets compressed swap in memory instead of a bigger swap partition — and the systemd unit that formats ZRAM but doesn't turn it on.
+description: Why a small hypervisor gets compressed swap in memory instead of a bigger swap partition — and the systemd unit that formats ZRAM but doesn't turn it on.
 ---
 
 # ZRAM in Front of the Disk Swap
@@ -32,7 +32,7 @@ What actually keeps the host alive:
 
 | Device | Size | Priority | Role |
 |--------|------|----------|------|
-| `/dev/zram0` | half the RAM (~3.8G), `zstd` | 100 | used first |
+| `/dev/zram0` | half the RAM, up to 4G, `zstd` | 100 | used first |
 | LVM swap (installer default) | ~7.6G | -1 | last resort |
 
 The kernel always fills the higher-priority swap first, so the disk is only touched after ZRAM is
@@ -44,7 +44,7 @@ full.
 apt install systemd-zram-generator
 cat > /etc/systemd/zram-generator.conf <<'EOF'
 [zram0]
-zram-size = ram / 2
+zram-size = min(ram / 2, 4096)
 compression-algorithm = zstd
 swap-priority = 100
 EOF
@@ -52,6 +52,9 @@ systemctl daemon-reload
 systemctl start systemd-zram-setup@zram0.service
 systemctl start dev-zram0.swap
 ```
+
+The 4096 (MB) cap matters once the host has plenty of RAM: this one started with 8GB and now has
+20GB, and half of that would be far more compressed swap than it needs.
 
 The `cat > file <<'EOF' ... EOF` block is a single command (a *heredoc*): paste it whole, from
 `cat` through the closing `EOF`.
@@ -74,7 +77,7 @@ says *successfully formatted as swap*, yet `swapon --show` doesn't list it. Star
 swapon --show
 # NAME       TYPE      SIZE USED PRIO
 # /dev/dm-0  partition 7.6G   0B   -1
-# /dev/zram0 partition 3.8G   0B  100
+# /dev/zram0 partition   4G   0B  100
 
 cat /sys/block/zram0/comp_algorithm     # the active one is in brackets: [zstd]
 zramctl                                 # compressed vs. original size once it is in use

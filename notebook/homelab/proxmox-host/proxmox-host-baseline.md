@@ -20,7 +20,7 @@ starting the next one.
 
 | Item | Value |
 |------|-------|
-| Machine | Lenovo ThinkCentre M900 Tiny — Intel i5-6500T (4 cores / 4 threads), 8GB DDR4 |
+| Machine | Lenovo ThinkCentre M900 Tiny — Intel i5-6500T (4 cores / 4 threads), 20GB DDR4 |
 | Fast disk | NVMe 240GB — the hypervisor and the guests' root disks |
 | Bulk disk | HDD 1TB (2.5") — backups and large data |
 | Proxmox VE | 9.x on Debian 13 (trixie) |
@@ -89,6 +89,8 @@ The split is deliberate: guests boot and run from the fast disk, while anything 
 to the HDD. The next entries build the HDD side ([Btrfs storage](./btrfs-storage.md)), memory pressure
 handling ([ZRAM](./zram-swap.md)), [backups with a tested restore](./backups-and-restore-test.md) and
 [key-only SSH](./ssh-key-only.md).
+
+The services that run on top of it are documented in [LXC Containers](../lxc-containers/native-service-in-lxc.md).
 
 Remote access to the host goes through **Tailscale**, so nothing about the hypervisor is exposed to
 the internet.
